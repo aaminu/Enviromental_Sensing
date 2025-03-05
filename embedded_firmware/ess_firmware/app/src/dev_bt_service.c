@@ -35,21 +35,21 @@ BT_GATT_SERVICE_DEFINE(
                            NULL, NULL, NULL),
 
     BT_GATT_CCC(ess_ccc_temp_cfg_changed,
-                BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+                BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),
 
     // Humidity
     BT_GATT_CHARACTERISTIC(BT_UUID_HUMIDITY, BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_NONE,
                            NULL, NULL, NULL),
 
     BT_GATT_CCC(ess_ccc_humd_cfg_changed,
-                BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+                BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),
 
     // Pressure
     BT_GATT_CHARACTERISTIC(BT_UUID_PRESSURE, BT_GATT_CHRC_NOTIFY, BT_GATT_PERM_NONE,
                            NULL, NULL, NULL),
 
     BT_GATT_CCC(ess_ccc_press_cfg_changed,
-                BT_GATT_PERM_READ | BT_GATT_PERM_WRITE),
+                BT_GATT_PERM_READ_AUTHEN | BT_GATT_PERM_WRITE_AUTHEN),
 
 );
 
@@ -71,10 +71,9 @@ static void ess_ccc_humd_cfg_changed(const struct bt_gatt_attr *attr,
     notify_humd_en = (value == BT_GATT_CCC_NOTIFY);
 }
 
-
-int ess_temp_notify(int16_t temp_value) 
+int ess_temp_notify(int16_t temp_value)
 {
-    if(!notify_temp_en)
+    if (!notify_temp_en)
     {
         return -EACCES;
     }
@@ -84,9 +83,10 @@ int ess_temp_notify(int16_t temp_value)
     return bt_gatt_notify(NULL, &ess_svc.attrs[2], &buffer, sizeof(buffer));
 }
 
-int ess_humd_notify(uint16_t humd_value) {
+int ess_humd_notify(uint16_t humd_value)
+{
 
-    if(!notify_humd_en)
+    if (!notify_humd_en)
     {
         return -EACCES;
     }
@@ -96,13 +96,14 @@ int ess_humd_notify(uint16_t humd_value) {
     return bt_gatt_notify(NULL, &ess_svc.attrs[5], &buffer, sizeof(buffer));
 }
 
-int ess_press_notify(uint32_t press_value) {
+int ess_press_notify(uint32_t press_value)
+{
 
-    if(!notify_press_en)
+    if (!notify_press_en)
     {
         return -EACCES;
     }
-    
+
     uint8_t buffer[4];
     sys_put_le32(press_value, buffer);
     return bt_gatt_notify(NULL, &ess_svc.attrs[8], &buffer, sizeof(buffer));
